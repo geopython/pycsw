@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<csw:GetRecords xmlns:apiso="http://www.opengis.net/cat/csw/apiso/1.0"
+                xmlns:csw="http://www.opengis.net/cat/csw/2.0.2"
+                xmlns:gmd="http://www.isotc211.org/2005/gmd"
+                xmlns:ogc="http://www.opengis.net/ogc"
+                service="CSW" version="2.0.2" resultType="hits"
+                outputSchema="http://www.isotc211.org/2005/gmd">
+  <csw:Query typeNames="gmd:MD_Metadata">
+    <csw:ElementSetName>brief</csw:ElementSetName>
+    <csw:Constraint version="1.1.0">
+      <ogc:Filter>
+        <ogc:PropertyIsEqualTo>
+          <ogc:PropertyName>apiso:type</ogc:PropertyName>
+          <ogc:Literal>dataset</ogc:Literal>
+        </ogc:PropertyIsEqualTo>
+      </ogc:Filter>
+    </csw:Constraint>
+  </csw:Query>
+</csw:GetRecords>
