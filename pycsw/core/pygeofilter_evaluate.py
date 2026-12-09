@@ -49,6 +49,19 @@ class PycswFilterEvaluator(SQLAlchemyFilterEvaluator):
                  undefined_as_null=None):
         super().__init__(field_mapping, undefined_as_null=undefined_as_null)
         self._pycsw_dbtype = dbtype
+        self._lower_field_mapping = {
+            k.lower(): v for k, v in (field_mapping or {}).items()
+        }
+
+    @handle(ast.Attribute)
+    def attribute(self, node):
+        if self.field_mapping and node.name not in self.field_mapping:
+            mapped = self._lower_field_mapping.get(node.name.lower())
+            if mapped is not None:
+                return mapped
+        return filters.attribute(
+            node.name, self.field_mapping, self.undefined_as_null
+        )
 
     @handle(ast.GeometryIntersects)
     def intersects(self, node, lhs, rhs):
@@ -91,8 +104,9 @@ class PycswFilterEvaluator(SQLAlchemyFilterEvaluator):
             'dataset.instrument'
         ]
 
-        if str(lhs.prop) in list_props:
-            LOGGER.debug(f'Overriding {lhs.prop} "=" with "ilike"')
+        lhs_prop = str(lhs.prop) if hasattr(lhs, 'prop') else str(lhs)
+        if lhs_prop in list_props:
+            LOGGER.debug(f'Overriding {lhs_prop} "=" with "ilike"')
             node.pattern = f'%{rhs}%'
             node.nocase = False
             node.not_ = False
@@ -105,7 +119,8 @@ class PycswFilterEvaluator(SQLAlchemyFilterEvaluator):
     def ilike(self, node, lhs):
         LOGGER.debug('Overriding ILIKE filter handling')
         LOGGER.debug(f'Term: {node.pattern}')
-        if (str(lhs.prop) == 'dataset.anytext' and
+        lhs_prop = str(lhs.prop) if hasattr(lhs, 'prop') else str(lhs)
+        if (lhs_prop == 'dataset.anytext' and
                 self._pycsw_dbtype.startswith('postgres')):
             if '%' not in node.pattern:
                 LOGGER.debug('Kicking into PostgreSQL FTS mode')
