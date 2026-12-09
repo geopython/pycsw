@@ -133,6 +133,15 @@ Below is an example of how to integrate system environment variables in pycsw:
        database: ${PYCSW_REPOSITORY_DATABASE_URI}
        table: ${MY_TABLE}
 
+If an environment variable (such as a database password) contains URL-reserved
+characters (``#``, ``?``, ``/``, ``:``, ``@``), append ``| urlencode`` to
+percent-encode its value:
+
+.. code-block:: yaml
+
+   repository:
+       database: postgresql://${DB_USERNAME | urlencode}:${DB_PASSWORD | urlencode}@${DB_HOST}/${DB_NAME}
+
 
 Alternate Configurations
 ------------------------
