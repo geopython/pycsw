@@ -853,7 +853,7 @@ class API:
 
         LOGGER.debug(f'Query: {query}')
         LOGGER.debug('Querying repository')
-        count = query.count()
+        count = query.order_by(None).count()
         LOGGER.debug(f'count: {count}')
         LOGGER.debug(f'limit: {limit}')
         LOGGER.debug(f'offset: {offset}')
