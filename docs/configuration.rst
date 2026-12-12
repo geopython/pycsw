@@ -96,6 +96,7 @@ pycsw's runtime configuration is defined by ``default.yml``.  pycsw ships with a
 - **max_retries**: max number of retry attempts when connecting to records-repository database
 - **stable_sort**: enables stable sorting by appending an identifier sort as the last sortable. Default is ``false``
 - **facets**: list of facetable properties for search results
+- **record-granularity**: granuality level of records (e.g. ``items``): this will trigger suppression of ``type=item`` queries against the repository
 
 .. note::
 
