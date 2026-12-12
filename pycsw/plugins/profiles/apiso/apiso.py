@@ -146,6 +146,15 @@ class APISO(profile.Profile):
             }
         }
 
+        # OGC 07-045r2 §7.2.4 follows the base CSW names for common
+        # queryables. Preserve the existing names for older clients.
+        queryables = self.repository['gmd:MD_Metadata']['queryables']
+        iso_queryables = queryables['SupportedISOQueryables']
+        for name in ('Abstract', 'CRS', 'Format', 'Identifier', 'Modified',
+                     'Subject', 'Title', 'Type'):
+            iso_queryables[f'apiso:{name.lower()}'] = iso_queryables[
+                f'apiso:{name}']
+
         profile.Profile.__init__(self,
             name='apiso',
             version='1.0.0',
