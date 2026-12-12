@@ -602,13 +602,16 @@ class API:
 
         return self.get_response(200, headers_, response, 'facets.html')
 
-    def items(self, headers_, json_post_data, args, collection='metadata:main'):
+    def items(self, headers_, json_post_data, args, collection='metadata:main',
+              validate_collection=True):
         """
         Provide collection items
 
         :param headers_: copy of HEADERS object
         :param args: request parameters
         :param collection: collection name
+        :param validate_collection: whether to validate
+                                    collection (default `True`)
 
         :returns: tuple of headers, status code, content
         """
@@ -654,10 +657,12 @@ class API:
         cql_ops_list = []
         identifier_asc = False
 
-        if collection not in self.get_collections(collection=collection):
-            msg = 'Invalid collection'
-            LOGGER.exception(msg)
-            return self.get_exception(400, headers_, 'InvalidParameterValue', msg)
+        if validate_collection:
+            if collection not in self.get_collections(collection=collection):
+                msg = 'Invalid collection'
+                LOGGER.exception(msg)
+                return self.get_exception(
+                    400, headers_, 'InvalidParameterValue', msg)
 
         if json_post_data is not None:
             LOGGER.debug(f'JSON POST data: {json_post_data}')
@@ -1018,7 +1023,7 @@ class API:
 
         return self.get_response(200, headers_, response, template)
 
-    def item(self, headers_, args, collection, item):
+    def item(self, headers_, args, collection, item, validate_collection=True):
         """
         Provide collection item
 
@@ -1026,6 +1031,9 @@ class API:
         :param args: request parameters
         :param collection: name of collection
         :param item: record identifier
+        :param validate_collection: whether to validate
+                                    collection (default `True`)
+
 
         :returns: tuple of headers, status code, content
         """
@@ -1033,10 +1041,12 @@ class API:
         record = None
         headers_['Content-Type'] = self.get_content_type(headers_, args)
 
-        if collection not in self.get_collections(collection=collection):
-            msg = 'Invalid collection'
-            LOGGER.exception(msg)
-            return self.get_exception(400, headers_, 'InvalidParameterValue', msg)
+        if validate_collection:
+            if collection not in self.get_collections(collection=collection):
+                msg = 'Invalid collection'
+                LOGGER.exception(msg)
+                return self.get_exception(
+                    400, headers_, 'InvalidParameterValue', msg)
 
         LOGGER.debug(f'Querying repository for item {item}')
         try:
