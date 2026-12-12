@@ -531,29 +531,32 @@ class STACAPI(API):
 
         if not json_post_data2 and not cql_ops:
             LOGGER.debug('No JSON POST data or CQL ops')
-            args['type'] = 'item'
+            if self.config['repository'].get('record-granularity', 'all') != 'items':
+                args['type'] = 'item'
         elif not json_post_data2 and cql_ops:
             LOGGER.debug('No JSON POST data left')
-            cql_ops.append({
-                'op': '=',
-                'args': [
-                    {'property': 'type'},
-                    'item'
-                ]
-            })
+            if self.config['repository'].get('record-granularity', 'all') != 'items':
+                cql_ops.append({
+                    'op': '=',
+                    'args': [
+                        {'property': 'type'},
+                        'item'
+                    ]
+                })
             json_post_data2 = {
                 'op': 'and',
                 'args': cql_ops
             }
         else:
             LOGGER.debug('JSON POST data is CQL2 JSON')
-            cql_ops.append({
-                'op': '=',
-                'args': [
-                    {'property': 'type'},
-                    'item'
-                ]
-            })
+            if self.config['repository'].get('record-granularity', 'all') != 'items':
+                cql_ops.append({
+                    'op': '=',
+                    'args': [
+                        {'property': 'type'},
+                        'item'
+                    ]
+                })
             LOGGER.debug('Adding STAC API query parameters to CQL2 JSON')
             if json_post_data2.get('op') in ['and', 'or']:
                 json_post_data2['args'].extend(cql_ops)
