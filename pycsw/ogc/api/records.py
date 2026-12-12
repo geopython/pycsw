@@ -652,6 +652,7 @@ class API:
         facets_requested = False
         collections = []
         cql_ops_list = []
+        identifier_asc = False
 
         if collection not in self.get_collections(collection=collection):
             msg = 'Invalid collection'
@@ -828,10 +829,10 @@ class API:
             sortby = args['sortby']
 
         if sortby is not None:
-            sortbys = sortby_to_order_by(sortby, self.repository.query_mappings)
+            sortbys, identifier_asc = sortby_to_order_by(sortby, self.repository.query_mappings)
             query = query.order_by(*sortbys)
 
-        if self.repository.stable_sort:
+        if self.repository.stable_sort and not identifier_asc:
             LOGGER.debug('Adding additional stable sort on identifier')
             query = query.order_by(self.repository.query_mappings['identifier'].asc())
 
@@ -1736,10 +1737,11 @@ def build_anytext(name, value):
     return f"({' OR '.join(predicates)})"
 
 
-def sortby_to_order_by(sortby: Union[str, List[dict]], mappings: dict) -> list:
+def sortby_to_order_by(sortby: Union[str, List[dict]], mappings: dict) -> tuple:
 
     sortby_ = []
     value_list = []
+    identifier_asc = False
 
     if isinstance(sortby, str):
         LOGGER.debug('Normalizing sortby into list of dicts')
@@ -1766,6 +1768,8 @@ def sortby_to_order_by(sortby: Union[str, List[dict]], mappings: dict) -> list:
         if sb['direction'] == 'desc':
             value_list.append(mappings[sb['field']].desc())
         else:
+            if sb['field'] == 'identifier':
+                identifier_asc = True
             value_list.append(mappings[sb['field']].asc())
 
-    return value_list
+    return value_list, identifier_asc
