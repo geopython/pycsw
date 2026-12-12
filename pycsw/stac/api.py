@@ -575,7 +575,9 @@ class STACAPI(API):
                         'args': cql_ops
                     }
 
-        headers, status, response = super().items(headers_, json_post_data2, args, collection)
+        headers, status, response = super().items(
+            headers_, json_post_data2, args, collection,
+            validate_collection=False)
 
         response = json.loads(response)
         response2 = deepcopy(response)
@@ -722,7 +724,8 @@ class STACAPI(API):
             return self.get_exception(400, headers_, 'InvalidParameterValue', msg)
 
         headers_['Accept'] = 'application/geo+json'
-        headers, status, response = super().item(headers_, args, collection, item)
+        headers, status, response = super().item(
+            headers_, args, collection, item, validate_collection=False)
 
         response = json.loads(response)
 
