@@ -257,7 +257,8 @@ def gen_oapi(config, oapi_filepath, mode='ogcapi-records'):
         'description': 'Additional "free-form" parameters that are not explicitly defined',  # noqa
         'schema': {
             'type': 'object',
-            'additionalProperties': True
+            'additionalProperties': True,
+            'default': {}
         },
         'style': 'form'
     }
