@@ -28,7 +28,9 @@
 # =================================================================
 """Unit tests for pycsw.ogc.api.util"""
 
+import io
 import pytest
+from urllib.parse import unquote, urlsplit
 
 from pycsw.ogc.api import util
 
@@ -68,3 +70,36 @@ def test_render_j2_template_fallback_keeps_filters(tmp_path, monkeypatch):
     config = {'server': {'templates': {'path': str(custom_templates)}}}
 
     assert util.render_j2_template(config, 'items.html', {}) == '{}'
+
+
+def test_yaml_load_env_vars_and_urlencode(monkeypatch):
+    monkeypatch.setenv('DB_USER', 'user:name')
+    monkeypatch.setenv('DB_PW', 'p@ss#w/rd?:$1')
+    monkeypatch.setenv('DB_PORT', '5432')
+
+    raw = io.StringIO(
+        'repository:\n'
+        '  database: postgresql://${DB_USER | urlencode}:${DB_PW | urlencode}@localhost:${DB_PORT}/pycsw\n'
+        '  port: ${DB_PORT}\n'
+    )
+    cfg = util.yaml_load(raw)
+
+    assert cfg['repository']['port'] == 5432
+    parsed = urlsplit(cfg['repository']['database'])
+    assert unquote(parsed.username) == 'user:name'
+    assert unquote(parsed.password) == 'p@ss#w/rd?:$1'
+    assert parsed.hostname == 'localhost'
+    assert parsed.port == 5432
+    assert parsed.path == '/pycsw'
+
+
+def test_yaml_load_missing_env_var_raises(monkeypatch):
+    monkeypatch.setenv('DB_NAME', 'pycsw')
+    monkeypatch.delenv('MISSING_DB_PW', raising=False)
+
+    raw = io.StringIO(
+        'repository:\n'
+        '  database: postgresql://user:${MISSING_DB_PW | urlencode}@localhost/${DB_NAME}\n'
+    )
+    with pytest.raises(EnvironmentError):
+        util.yaml_load(raw)

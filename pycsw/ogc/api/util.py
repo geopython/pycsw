@@ -40,6 +40,7 @@ import os
 import pathlib
 import re
 from typing import Union
+from urllib.parse import quote
 
 from dateutil.parser import parse as dparse
 from jinja2 import Environment, FileSystemLoader
@@ -130,12 +131,25 @@ def yaml_load(fh):
     # support environment variables in config
     # https://stackoverflow.com/a/55301129
     path_matcher = re.compile(r'.*\$\{([^}^{]+)\}.*')
+    token_matcher = re.compile(r'\$\{([^{}|]+?)(?:\s*\|\s*(urlencode))?\}')
 
-    def path_constructor(loader, node):
-        env_var = path_matcher.match(node.value).group(1)
+    def replace_env_var(match):
+        env_var = match.group(1).strip()
         if env_var not in os.environ:
             raise EnvironmentError('Undefined environment variable in config')
-        return get_typed_value(os.path.expandvars(node.value))
+        value = os.environ[env_var]
+        if match.group(2) == 'urlencode':
+            return quote(value, safe='')
+        return value
+
+    def path_constructor(loader, node):
+        if not token_matcher.search(node.value):
+            env_var = path_matcher.match(node.value).group(1)
+            if env_var not in os.environ:
+                raise EnvironmentError('Undefined environment variable in config')
+            return get_typed_value(os.path.expandvars(node.value))
+        expanded = token_matcher.sub(replace_env_var, node.value)
+        return get_typed_value(expanded)
 
     class EnvVarLoader(yaml.SafeLoader):
         pass
