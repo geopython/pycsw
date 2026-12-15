@@ -422,9 +422,26 @@ class Repository(object):
         query = self.session.query(self.dataset).filter(column == source)
         return self._get_repo_filter(query).all()
 
+    def scoped_queryables(self, typenames=None):
+        ''' Return queryables scoped to typenames, falling back to _all. '''
+        _csw_generic = {'csw:Record', 'csw30:Record'}
+        if isinstance(typenames, str):
+            typenames = typenames.split()
+        if not typenames or any(t in _csw_generic for t in typenames):
+            return self.queryables['_all']
+        scoped = dict(self.queryables['_all'])
+        for tname in typenames:
+            if tname in self.context.model['typenames']:
+                for qmappings in self.context.model['typenames'][tname]['queryables'].values():
+                    scoped.update(qmappings)
+        return scoped
+
     def query(self, constraint, sortby=None, typenames=None,
               maxrecords=10, startposition=0):
         ''' Query records from underlying repository '''
+
+        if isinstance(typenames, str):
+            typenames = typenames.split()
 
         # run the raw query and get total
         if 'where' in constraint:  # GetRecords with constraint
@@ -434,6 +451,16 @@ class Repository(object):
         else:  # GetRecords sans constraint
             LOGGER.debug('No constraint detected')
             query = self.session.query(self.dataset)
+
+        _csw_generic = {'csw:Record', 'csw30:Record'}
+        _profile_typenames = set(self.context.model.get('typenames', {}).keys()) - _csw_generic
+        if (typenames and
+                not any(t in _csw_generic for t in typenames) and
+                len(_profile_typenames) > 1):
+            typename_col = self.context.md_core_model['mappings']['pycsw:Typename']
+            query = query.filter(
+                getattr(self.dataset, typename_col).in_(typenames)
+            )
 
         total = self._get_repo_filter(query).count()
 
