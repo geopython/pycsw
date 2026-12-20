@@ -52,3 +52,31 @@ def test_config_env_vars():
     parser.read_string(cfg)
 
     assert parser['server']['url'] == 'http://localhost:8000'
+
+
+def test_load_mappings_from_filepath(tmpdir):
+    mappings_path = tmpdir.join('mappings.py')
+    mappings_path.write(
+        'from pycsw.core.config import StaticContext\n'
+        'MD_CORE_MODEL = StaticContext().md_core_model\n'
+        "MD_CORE_MODEL['mappings']['pycsw:Title'] = 'custom_title'\n"
+    )
+
+    config = configparser.ConfigParser()
+    config.read_dict({
+        'server': {
+            'url': 'http://localhost/csw',
+            'allow_internal_requests': 'false',
+        },
+        'repository': {
+            'database': 'sqlite:///' + str(tmpdir.join('records.db')),
+            'table': 'records',
+            'mappings': str(mappings_path),
+        },
+    })
+
+    csw = server.Csw(config, {'QUERY_STRING': ''})
+
+    assert getattr(csw, 'response', None) is None
+    assert csw.context.md_core_model['mappings']['pycsw:Title'] == \
+        'custom_title'
