@@ -1266,7 +1266,10 @@ class Csw2(object):
             # fetch content-based resource
             LOGGER.debug('Fetching resource %s', self.parent.kvp['source'])
             try:
-                content = util.http_request('GET', self.parent.kvp['source'], self.parent.config['server'].get('allow_internal_requests', False))
+                content = util.http_request(
+                    'GET', self.parent.kvp['source'],
+                    allow_internal_requests=self.parent.config.getboolean(
+                        'server', 'allow_internal_requests', fallback=False))
             except Exception as err:
                 errortext = 'Error fetching resource %s.\nError: %s.' % \
                 (self.parent.kvp['source'], str(err))

@@ -52,3 +52,57 @@ def test_config_env_vars():
     parser.read_string(cfg)
 
     assert parser['server']['url'] == 'http://localhost:8000'
+
+
+def _csw_config(tmpdir, allow_internal_requests=None):
+    config = configparser.ConfigParser()
+    config.read_dict({
+        'server': {'url': 'http://localhost/csw'},
+        'manager': {'transactions': 'true', 'allowed_ips': '127.0.0.1'},
+        'repository': {
+            'database': 'sqlite:///' + str(tmpdir.join('records.db')),
+            'table': 'records',
+        },
+    })
+    if allow_internal_requests is not None:
+        config.set('server', 'allow_internal_requests',
+                   allow_internal_requests)
+    return config
+
+
+def test_config_without_allow_internal_requests(tmpdir):
+    csw = server.Csw(_csw_config(tmpdir), {'QUERY_STRING': ''})
+
+    assert getattr(csw, 'response', None) is None
+
+
+@pytest.mark.parametrize('version', ['2.0.2', '3.0.0'])
+@pytest.mark.parametrize('configured, expected', [
+    (None, False),
+    ('false', False),
+    ('true', True),
+])
+def test_harvest_honours_allow_internal_requests(tmpdir, monkeypatch,
+                                                 version, configured,
+                                                 expected):
+    calls = []
+
+    def fake_http_request(method, url, **kwargs):
+        calls.append(kwargs)
+        raise RuntimeError('stop after fetch')
+
+    monkeypatch.setattr(server.util, 'http_request', fake_http_request)
+
+    csw = server.Csw(_csw_config(tmpdir, configured), {'QUERY_STRING': ''},
+                     version=version)
+    csw._gen_manager()
+    monkeypatch.setattr(csw, '_test_manager', lambda: None)
+    csw.requesttype = 'GET'
+    csw.kvp = {
+        'resourcetype': 'http://www.isotc211.org/2005/gmi',
+        'source': 'http://example.org/record.xml',
+    }
+
+    csw.iface.harvest()
+
+    assert calls == [{'allow_internal_requests': expected}]
