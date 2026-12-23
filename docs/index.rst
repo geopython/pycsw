@@ -4,8 +4,11 @@
 pycsw |release| Documentation
 =============================
 
-.. image:: https://zenodo.org/badge/2367090.svg
-   :target: https://zenodo.org/badge/latestdoi/2367090
+.. image:: https://zenodo.org/badge/DOI/10.5281/zenodo.7839118.svg
+   :target: https://doi.org/10.5281/zenodo.7839118
+
+.. image:: /_static/notbyai.svg
+   :target: https://notbyai.fyi
 
 :Author: Tom Kralidis
 :Contact: tomkralidis at gmail.com
