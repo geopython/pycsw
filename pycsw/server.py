@@ -194,13 +194,16 @@ class Csw(object):
         if self.config.has_option('repository', 'mappings'):
             # override default repository mappings
             try:
+                import importlib.machinery
                 import importlib.util
                 module = self.config.get('repository', 'mappings')
                 if os.sep in module:  # filepath
                     modulename = '%s' % os.path.splitext(module)[0].replace(
                         os.sep, '.')
-                    spec = importlib.util.spec_from_file_location(
+                    loader = importlib.machinery.SourceFileLoader(
                         modulename, module)
+                    spec = importlib.util.spec_from_file_location(
+                        modulename, module, loader=loader)
                     mappings = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(mappings)
                 else:  # dotted name

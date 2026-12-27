@@ -54,8 +54,10 @@ def test_config_env_vars():
     assert parser['server']['url'] == 'http://localhost:8000'
 
 
-def test_load_mappings_from_filepath(tmpdir):
-    mappings_path = tmpdir.join('mappings.py')
+@pytest.mark.parametrize('filename',
+                         ['mappings.py', 'mappings.cfg', 'mappings'])
+def test_load_mappings_from_filepath(tmpdir, filename):
+    mappings_path = tmpdir.join(filename)
     mappings_path.write(
         'from pycsw.core.config import StaticContext\n'
         'MD_CORE_MODEL = StaticContext().md_core_model\n'
