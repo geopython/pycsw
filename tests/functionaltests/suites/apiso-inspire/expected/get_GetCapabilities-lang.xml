@@ -217,6 +217,14 @@
         <ows:Value>apiso:Title</ows:Value>
         <ows:Value>apiso:TopicCategory</ows:Value>
         <ows:Value>apiso:Type</ows:Value>
+        <ows:Value>apiso:abstract</ows:Value>
+        <ows:Value>apiso:crs</ows:Value>
+        <ows:Value>apiso:format</ows:Value>
+        <ows:Value>apiso:identifier</ows:Value>
+        <ows:Value>apiso:modified</ows:Value>
+        <ows:Value>apiso:subject</ows:Value>
+        <ows:Value>apiso:title</ows:Value>
+        <ows:Value>apiso:type</ows:Value>
       </ows:Constraint>
     </ows:Operation>
     <ows:Operation name="GetRecordById">
